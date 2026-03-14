@@ -1,0 +1,51 @@
+local button = script.Parent
+local modeName = "KingOfTheHill" -- Use "CaptureTheFlag" for the other button
+local voteEvent = game.ReplicatedStorage:WaitForChild("VoteEvent")
+
+button.MouseButton1Click:Connect(function()
+    voteEvent:FireServer(modeName)
+    button.Text = "Voted!"
+    button.Active = false
+end)-- Master Controller: Round Logic, Voting, and Map Loading
+local RS = game:GetService("ReplicatedStorage")
+local SSS = game:GetService("ServerScriptService")
+local MapLayouts = SSS:WaitForChild("MapLayouts")
+local Status = Instance.new("StringValue", RS); Status.Name = "GameStatus"
+local Timer = Instance.new("IntValue", RS); Timer.Name = "Timer"
+
+local votes = {["KingOfTheHill"] = 0, ["CaptureTheFlag"] = 0}
+RS:WaitForChild("VoteEvent").OnServerEvent:Connect(function(p, mode) 
+    if votes[mode] then votes[mode] += 1 end 
+end)
+
+while true do
+    Status.Value = "Intermission - Vote Now!"
+    for i = 15, 0, -1 do Timer.Value = i; task.wait(1) end
+    
+    local winner = (votes["CaptureTheFlag"] > votes["KingOfTheHill"]) and "CaptureTheFlag" or "KingOfTheHill"
+    votes = {["KingOfTheHill"] = 0, ["CaptureTheFlag"] = 0}
+    
+    Status.Value = "Battle in Progress"
+    -- Cleanup Old Map
+    for _, obj in pairs(workspace:GetChildren()) do if obj:FindFirstChild("MapTag") then obj:Destroy() end end
+    -- Load Winner
+    for _, obj in pairs(MapLayouts[winner]:GetChildren()) do
+        local clone = obj:Clone(); Instance.new("BoolValue", clone).Name = "MapTag"; clone.Parent = workspace
+    end
+    
+    for i = 300, 0, -1 do Timer.Value = i; task.wait(1) end
+end
+2. The Voting UI
+Inside StarterGui, create a ScreenGui named VotingGui. Inside it, create a Frame with two TextButtons. Add this LocalScript inside each button (change modeName for each):
+
+Lua
+
+local button = script.Parent
+local modeName = "KingOfTheHill" -- Use "CaptureTheFlag" for the other button
+local voteEvent = game.ReplicatedStorage:WaitForChild("VoteEvent")
+
+button.MouseButton1Click:Connect(function()
+    voteEvent:FireServer(modeName)
+    button.Text = "Voted!"
+    button.Active = false
+end)
